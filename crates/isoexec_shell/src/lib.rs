@@ -91,7 +91,7 @@ impl IExplorerCommand_Impl for SubCommand_Impl {
         let icon = match self.action {
             SubAction::Run => r"D:\Programs\Sandboxie-Plus\SandMan.exe,0",
             SubAction::Config => r"C:\Windows\System32\shell32.dll,-317",
-            SubAction::Shortcut => r"C:\Windows\System32\imageres.dll,-163",
+            SubAction::Shortcut => r"C:\Windows\System32\imageres.dll,-185",
         };
         alloc_pwstr(icon)
     }
