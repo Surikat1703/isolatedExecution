@@ -88,7 +88,12 @@ impl IExplorerCommand_Impl for SubCommand_Impl {
     }
 
     fn GetIcon(&self, _psiitemarray: Ref<'_, IShellItemArray>) -> windows::core::Result<PWSTR> {
-        alloc_pwstr(&format!("{ISOEXEC_EXE},0"))
+        let icon = match self.action {
+            SubAction::Run => r"D:\Programs\Sandboxie-Plus\SandMan.exe,0",
+            SubAction::Config => r"C:\Windows\System32\shell32.dll,-317",
+            SubAction::Shortcut => r"C:\Windows\System32\imageres.dll,-163",
+        };
+        alloc_pwstr(icon)
     }
 
     fn GetToolTip(&self, _psiitemarray: Ref<'_, IShellItemArray>) -> windows::core::Result<PWSTR> {
@@ -203,7 +208,7 @@ impl IExplorerCommand_Impl for RootCommand_Impl {
     }
 
     fn GetIcon(&self, _psiitemarray: Ref<'_, IShellItemArray>) -> windows::core::Result<PWSTR> {
-        alloc_pwstr(r"C:\Windows\System32\imageres.dll,-59")
+        alloc_pwstr(r"D:\Programs\Sandboxie-Plus\SandMan.exe,0")
     }
 
     fn GetToolTip(&self, _psiitemarray: Ref<'_, IShellItemArray>) -> windows::core::Result<PWSTR> {
