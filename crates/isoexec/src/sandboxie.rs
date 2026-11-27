@@ -170,6 +170,8 @@ pub fn sync_box(profile: &Profile) -> Result<(), String> {
         "AutoDelete",
         "NeverDelete",
         "BlockNetworkFiles",
+        "NotifyInternetAccessDenied",
+        "HideMessage",
         "BorderColor",
         "ClosedFilePath",
         "OpenFilePath",
@@ -183,6 +185,9 @@ pub fn sync_box(profile: &Profile) -> Result<(), String> {
     run_sbie_ini(&["set", box_id, "ConfigLevel", "9"])?;
     run_sbie_ini(&["set", box_id, "AutoRecover", "n"])?;
     run_sbie_ini(&["set", box_id, "BlockNetworkFiles", "y"])?;
+    run_sbie_ini(&["set", box_id, "NotifyInternetAccessDenied", "n"])?;
+    run_sbie_ini(&["append", box_id, "HideMessage", "1307"])?;
+    run_sbie_ini(&["append", box_id, "HideMessage", "2221"])?;
     run_sbie_ini(&["set", box_id, "BorderColor", "#00AAFF,ttl"])?;
 
     if profile.auto_delete {
@@ -328,7 +333,34 @@ pub fn launch_profile(profile: &Profile, extra_args: Option<&str>) -> Result<(),
 
     cmd.spawn()
         .map_err(|e| format!("Не удалось запустить через Start.exe: {e}"))?;
+
+    show_launch_toast(profile);
     Ok(())
+}
+
+fn show_launch_toast(profile: &Profile) {
+    let net_text = if profile.internet_allowed {
+        "Сеть разрешена"
+    } else {
+        "Сеть заблокирована"
+    };
+    let folder_text = match profile.own_folder_mode {
+        OwnFolderMode::Sandbox => "запись в песочницу",
+        OwnFolderMode::DirectWrite => "запись в свою папку",
+    };
+    let safe_name = profile.name.replace(['\'', '"', '<', '>', '&'], "");
+    let script = format!(
+        "$xml = '<toast><visual><binding template=\"ToastGeneric\"><text>Isolated Execution: {safe_name}</text><text>{net_text} • {folder_text}</text></binding></visual></toast>';\
+        [Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType = WindowsRuntime] | Out-Null;\
+        [Windows.Data.Xml.Dom.XmlDocument, Windows.Data.Xml.Dom.XmlDocument, ContentType = WindowsRuntime] | Out-Null;\
+        $doc = New-Object Windows.Data.Xml.Dom.XmlDocument; $doc.LoadXml($xml);\
+        $t = [Windows.UI.Notifications.ToastNotification]::new($doc);\
+        [Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier('IsoExec.ShellExtension_x59vd3sddfm34!IsoExec').Show($t)"
+    );
+    let _ = Command::new("powershell.exe")
+        .args(["-NoProfile", "-WindowStyle", "Hidden", "-Command", &script])
+        .creation_flags(CREATE_NO_WINDOW)
+        .spawn();
 }
 
 pub fn open_sandbox_folder(profile: &Profile) {
