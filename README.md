@@ -17,6 +17,7 @@ cargo build --release
 ```
 
 ## Благодарности и используемые проекты
+- **Antigravity (Google Deepmind)** — архитектура, разработка CLI/GUI и интеграция с Windows 11.
 - **[Sandboxie-Plus](https://github.com/sandboxie-plus/Sandboxie)** (David Xanatos & contributors) — основной движок и драйвер изоляции (`SbieDrv.sys`, `Start.exe`, `SbieIni.exe`).
 - **[egui / eframe](https://github.com/emilk/egui)** — нативный GUI.
 - **[windows-rs](https://github.com/microsoft/windows-rs)** — Win32 API и COM (`IShellLinkW`, `IExplorerCommand`).
