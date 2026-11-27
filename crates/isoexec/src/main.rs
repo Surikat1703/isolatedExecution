@@ -120,13 +120,8 @@ fn register_classic_context_menu() -> Result<(), String> {
         ),
         (
             r"Software\Classes\*\shell\IsoExecConfig",
-            "Запустить изолированно (настроить)...",
+            "Настроить / Создать ярлык...",
             format!("\"{exe_str}\" config \"%1\""),
-        ),
-        (
-            r"Software\Classes\*\shell\IsoExecShortcut",
-            "Создать изолированный ярлык...",
-            format!("\"{exe_str}\" shortcut \"%1\""),
         ),
     ];
 

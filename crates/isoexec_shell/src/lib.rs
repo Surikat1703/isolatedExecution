@@ -69,7 +69,6 @@ fn is_supported_file(path: &str) -> bool {
 enum SubAction {
     Run,
     Config,
-    Shortcut,
 }
 
 #[implement(IExplorerCommand)]
@@ -81,8 +80,7 @@ impl IExplorerCommand_Impl for SubCommand_Impl {
     fn GetTitle(&self, _psiitemarray: Ref<'_, IShellItemArray>) -> windows::core::Result<PWSTR> {
         let title = match self.action {
             SubAction::Run => "Запустить изолированно",
-            SubAction::Config => "Настроить и запустить...",
-            SubAction::Shortcut => "Создать изолированный ярлык...",
+            SubAction::Config => "Настроить / Создать ярлык...",
         };
         alloc_pwstr(title)
     }
@@ -91,7 +89,6 @@ impl IExplorerCommand_Impl for SubCommand_Impl {
         let icon = match self.action {
             SubAction::Run => r"D:\Programs\Sandboxie-Plus\SandMan.exe,0",
             SubAction::Config => r"C:\Windows\System32\shell32.dll,-317",
-            SubAction::Shortcut => r"C:\Windows\System32\imageres.dll,-185",
         };
         alloc_pwstr(icon)
     }
@@ -123,7 +120,6 @@ impl IExplorerCommand_Impl for SubCommand_Impl {
         let subcmd = match self.action {
             SubAction::Run => "run",
             SubAction::Config => "config",
-            SubAction::Shortcut => "shortcut",
         };
         let _ = Command::new(ISOEXEC_EXE)
             .arg(subcmd)
@@ -157,7 +153,7 @@ impl IEnumExplorerCommand_Impl for SubCommandEnum_Impl {
         if puco.is_null() {
             return E_POINTER;
         }
-        let actions = [SubAction::Run, SubAction::Config, SubAction::Shortcut];
+        let actions = [SubAction::Run, SubAction::Config];
         let mut fetched = 0u32;
         unsafe {
             while fetched < celt {
