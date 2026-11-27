@@ -132,10 +132,14 @@ pub fn compute_closed_paths(allowed_dirs: &[PathBuf]) -> Vec<String> {
                 };
                 if let Ok(entries) = fs::read_dir(parent) {
                     for entry in entries.flatten() {
-                        let ep = entry.path();
-                        if !ep.is_dir() {
+                        let Ok(ft) = entry.file_type() else {
+                            continue;
+                        };
+                        // Skip files and NTFS junctions/symlinks (e.g. "C:\Documents and Settings" -> "C:\Users")
+                        if !ft.is_dir() || ft.is_symlink() {
                             continue;
                         }
+                        let ep = entry.path();
                         let ep_norm = normalize_lower(&ep);
                         // Skip if ep is one of must_keep or an ancestor of any must_keep
                         let is_needed = keep_norms.iter().any(|k| {
@@ -144,8 +148,8 @@ pub fn compute_closed_paths(allowed_dirs: &[PathBuf]) -> Vec<String> {
                                 || ep_norm.starts_with(&format!(r"{}\", k))
                         });
                         if !is_needed {
-                            // Never block C:\Users itself (needed for sandbox %TEMP% / AppData)
-                            if ep_norm == r"c:\users" {
+                            // Never block C:\Users or its legacy junction (needed for sandbox %TEMP% / AppData)
+                            if ep_norm == r"c:\users" || ep_norm == r"c:\documents and settings" {
                                 continue;
                             }
                             push_closed(format!(r"{}\*", ep.to_string_lossy()));
@@ -192,16 +196,6 @@ pub fn sync_box(profile: &Profile) -> Result<(), String> {
     run_sbie_ini(&["set", box_id, "NotifyInternetAccessDenied", "n"])?;
     run_sbie_ini(&["append", box_id, "HideMessage", "1307"])?;
     run_sbie_ini(&["append", box_id, "HideMessage", "2221"])?;
-    for tmpl in [
-        "SkipHook",
-        "FileCopy",
-        "qWave",
-        "LingerPrograms",
-        "OpenBluetooth",
-        "AutoRecoverIgnore",
-    ] {
-        run_sbie_ini(&["append", box_id, "Template", tmpl])?;
-    }
     run_sbie_ini(&["set", box_id, "OpenWinClass", "*"])?;
     run_sbie_ini(&["set", box_id, "OpenIpcPath", r"*\BaseNamedObjects*\*"])?;
     run_sbie_ini(&["set", box_id, "BorderColor", "#00AAFF,ttl"])?;
