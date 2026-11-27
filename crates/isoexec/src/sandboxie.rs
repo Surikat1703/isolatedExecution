@@ -8,7 +8,7 @@ use std::process::Command;
 pub const SANDBOXIE_DIR: &str = r"D:\Programs\Sandboxie-Plus";
 pub const START_EXE: &str = r"D:\Programs\Sandboxie-Plus\Start.exe";
 pub const SBIE_INI: &str = r"D:\Programs\Sandboxie-Plus\SbieIni.exe";
-pub const SANDBOX_ROOT: &str = r"D:\Other\Sandbox";
+pub const SANDBOX_ROOT: &str = r"F:\Other\Sandbox";
 
 const CREATE_NO_WINDOW: u32 = 0x08000000;
 
