@@ -174,6 +174,8 @@ pub fn sync_box(profile: &Profile) -> Result<(), String> {
         "NotifyInternetAccessDenied",
         "HideMessage",
         "Template",
+        "OpenWinClass",
+        "OpenIpcPath",
         "BorderColor",
         "ClosedFilePath",
         "OpenFilePath",
@@ -200,6 +202,8 @@ pub fn sync_box(profile: &Profile) -> Result<(), String> {
     ] {
         run_sbie_ini(&["append", box_id, "Template", tmpl])?;
     }
+    run_sbie_ini(&["set", box_id, "OpenWinClass", "*"])?;
+    run_sbie_ini(&["set", box_id, "OpenIpcPath", r"*\BaseNamedObjects*\*"])?;
     run_sbie_ini(&["set", box_id, "BorderColor", "#00AAFF,ttl"])?;
 
     if profile.auto_delete {
@@ -209,9 +213,10 @@ pub fn sync_box(profile: &Profile) -> Result<(), String> {
         run_sbie_ini(&["set", box_id, "NeverDelete", "y"])?;
     }
 
-    // Network blocking (keep \Device\nsi and \Device\afd* open so WinSock init doesn't null-crash games)
+    // Network blocking
     if !profile.internet_allowed {
         for dev in [
+            r"\Device\afd*",
             r"\Device\ip",
             r"\Device\ip6",
             r"\Device\udp",
@@ -221,6 +226,7 @@ pub fn sync_box(profile: &Profile) -> Result<(), String> {
             r"\Device\http\*",
             r"\Device\rawip",
             r"\Device\rawip6",
+            r"\Device\nsi",
         ] {
             run_sbie_ini(&["append", box_id, "ClosedFilePath", dev])?;
         }
