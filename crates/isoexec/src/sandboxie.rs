@@ -42,6 +42,7 @@ fn normalize_lower(p: &Path) -> String {
 pub fn compute_closed_paths(allowed_dirs: &[PathBuf]) -> Vec<String> {
     let mut must_keep: Vec<PathBuf> = vec![
         PathBuf::from(SANDBOXIE_DIR),
+        PathBuf::from(SANDBOX_ROOT),
         PathBuf::from(r"D:\Programs\isoexec"),
         PathBuf::from(r"C:\Windows"),
         PathBuf::from(r"C:\Program Files"),
@@ -172,6 +173,7 @@ pub fn sync_box(profile: &Profile) -> Result<(), String> {
         "BlockNetworkFiles",
         "NotifyInternetAccessDenied",
         "HideMessage",
+        "Template",
         "BorderColor",
         "ClosedFilePath",
         "OpenFilePath",
@@ -188,6 +190,16 @@ pub fn sync_box(profile: &Profile) -> Result<(), String> {
     run_sbie_ini(&["set", box_id, "NotifyInternetAccessDenied", "n"])?;
     run_sbie_ini(&["append", box_id, "HideMessage", "1307"])?;
     run_sbie_ini(&["append", box_id, "HideMessage", "2221"])?;
+    for tmpl in [
+        "SkipHook",
+        "FileCopy",
+        "qWave",
+        "LingerPrograms",
+        "OpenBluetooth",
+        "AutoRecoverIgnore",
+    ] {
+        run_sbie_ini(&["append", box_id, "Template", tmpl])?;
+    }
     run_sbie_ini(&["set", box_id, "BorderColor", "#00AAFF,ttl"])?;
 
     if profile.auto_delete {
@@ -197,10 +209,9 @@ pub fn sync_box(profile: &Profile) -> Result<(), String> {
         run_sbie_ini(&["set", box_id, "NeverDelete", "y"])?;
     }
 
-    // Network blocking
+    // Network blocking (keep \Device\nsi and \Device\afd* open so WinSock init doesn't null-crash games)
     if !profile.internet_allowed {
         for dev in [
-            r"\Device\afd*",
             r"\Device\ip",
             r"\Device\ip6",
             r"\Device\udp",
@@ -210,7 +221,6 @@ pub fn sync_box(profile: &Profile) -> Result<(), String> {
             r"\Device\http\*",
             r"\Device\rawip",
             r"\Device\rawip6",
-            r"\Device\nsi",
         ] {
             run_sbie_ini(&["append", box_id, "ClosedFilePath", dev])?;
         }
